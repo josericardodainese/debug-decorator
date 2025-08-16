@@ -9,7 +9,8 @@
     "dev": "tsc --watch",
     "test": "jest",
     "test:watch": "jest --watch",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "publish:lib": "./scripts/publish.sh"
   },
   "keywords": [
     "typescript",
