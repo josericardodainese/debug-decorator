@@ -11,7 +11,10 @@
     "test:watch": "jest --watch",
     "clean": "rm -rf dist",
     "publish:lib": "./scripts/publish.sh",
-    "publish:test": "./scripts/publish.sh --test"
+    "publish:test": "./scripts/publish.sh --test",
+    "example:reservation": "npx ts-node src/examples/reservation-example.ts",
+    "example:demo": "npx ts-node src/examples/demo.ts",
+    "example:simple": "npx ts-node src/examples/simple-example.ts"
   },
   "keywords": [
     "typescript",

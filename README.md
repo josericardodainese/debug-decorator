@@ -217,23 +217,15 @@ class ReservationService {
     // - Tempo de execução
     // - Valor de retorno
     
-    // 1. Captura a data/hora atual
     const today = new Date();
-    
-    // 2. Converte a data da reserva
     const reservationDate = new Date(
       companyReservationPurchaseDto.companyReservation.date
     );
-    
-    // 3. Converte os tempos para minutos
     const timeToExpireMinutes = this.parseTimeToMinutes(
       databaseCompanyReservation.timeToExpire
     );
-    
-    // 4. Calcula a data de expiração
     const expirationDate = new Date(reservationDate.getTime() + timeToExpireMinutes * 60000);
     
-    // O decorator captura automaticamente o valor de retorno
     return expirationDate.toISOString();
   }
 
