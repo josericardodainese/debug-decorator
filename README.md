@@ -114,13 +114,15 @@ class MinhaClasse {
 | `security` | `SecurityOptions` | `{}` | Segurança e compliance |
 | `ml` | `MachineLearningOptions` | `{}` | Machine Learning e análise preditiva |
 
-**💡 Importante:** 
+**💡 Importante:**
+
 - Todas as opções são `true` por padrão! Você só precisa configurar quando quiser desabilitar alguma funcionalidade.
 - Use `disableAll: true` para desabilitar completamente o logging em um método.
 
 ## 🌟 Funcionalidades Avançadas
 
 ### 1. 📊 Métricas e Analytics
+
 ```typescript
 @debugMethod({
   metrics: {
@@ -133,6 +135,7 @@ class MinhaClasse {
 ```
 
 ### 3. 📝 Logs Estruturados
+
 ```typescript
 @debugMethod({
   structuredLogging: {
@@ -147,6 +150,7 @@ class MinhaClasse {
 ```
 
 ### 5. 🔍 Profiling de Performance
+
 ```typescript
 @debugMethod({
   profiling: {
@@ -159,6 +163,7 @@ class MinhaClasse {
 ```
 
 ### 6. 🧠 Logs Inteligentes
+
 ```typescript
 @debugMethod({
   smartLogging: {
@@ -170,6 +175,7 @@ class MinhaClasse {
 ```
 
 ### 8. 🔐 Segurança e Compliance
+
 ```typescript
 @debugMethod({
   security: {
@@ -181,6 +187,7 @@ class MinhaClasse {
 ```
 
 ### 10. 🤖 Machine Learning
+
 ```typescript
 @debugMethod({
   ml: {
@@ -205,30 +212,39 @@ class ReservationService {
     companyReservationPurchaseDto: any,
     databaseCompanyReservation: any,
   ): string {
+    // O decorator captura automaticamente:
+    // - Parâmetros de entrada (companyReservationPurchaseDto, databaseCompanyReservation)
+    // - Tempo de execução
+    // - Valor de retorno
+    
     // 1. Captura a data/hora atual
     const today = new Date();
-    console.log('1. Captura a data/hora atual:', today);
     
     // 2. Converte a data da reserva
     const reservationDate = new Date(
       companyReservationPurchaseDto.companyReservation.date
     );
-    console.log('2. Converte a data da reserva para Date:', reservationDate);
     
     // 3. Converte os tempos para minutos
     const timeToExpireMinutes = this.parseTimeToMinutes(
       databaseCompanyReservation.timeToExpire
     );
-    console.log('3. Converte os tempos para minutos:', timeToExpireMinutes);
     
-    // ... mais lógica ...
+    // 4. Calcula a data de expiração
+    const expirationDate = new Date(reservationDate.getTime() + timeToExpireMinutes * 60000);
     
+    // O decorator captura automaticamente o valor de retorno
     return expirationDate.toISOString();
   }
 
   // Sem configurações - usa todas as funcionalidades padrão
   @debugMethod()
   parseTimeToMinutes(time: string | null): number {
+    // O decorator captura automaticamente:
+    // - Parâmetro de entrada (time)
+    // - Tempo de execução
+    // - Valor de retorno (número calculado)
+    
     if (!time) return 0;
     const [hours, minutes] = time.split(':').map(Number);
     return hours * 60 + minutes;
