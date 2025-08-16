@@ -1,6 +1,6 @@
 {
   "name": "@josericardodainese/debug-decorator",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "description": "🚀 TypeScript decorator library for comprehensive method execution logging with advanced features like metrics, profiling, security, and machine learning insights",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -10,7 +10,8 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "clean": "rm -rf dist",
-    "publish:lib": "./scripts/publish.sh"
+    "publish:lib": "./scripts/publish.sh",
+    "publish:test": "./scripts/publish.sh --test"
   },
   "keywords": [
     "typescript",

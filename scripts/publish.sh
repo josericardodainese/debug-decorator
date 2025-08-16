@@ -5,6 +5,13 @@
 
 set -e  # Para em caso de erro
 
+# Verificar se é modo de teste
+DRY_RUN=false
+if [[ "$1" == "--test" || "$1" == "-t" ]]; then
+    DRY_RUN=true
+    echo -e "${YELLOW}🧪 MODO DE TESTE ATIVADO - Nenhuma ação real será executada${NC}"
+fi
+
 # Cores para output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -26,14 +33,20 @@ fi
 if [ -n "$(git status --porcelain)" ]; then
     echo -e "${YELLOW}⚠️  Há mudanças não commitadas. Fazendo commit automático...${NC}"
     
-    # Adicionar todas as mudanças
-    git add .
-    
-    # Fazer commit com timestamp
-    TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
-    git commit -m "🔖 Auto-commit antes do publish - $TIMESTAMP"
-    
-    echo -e "${GREEN}✅ Commit automático realizado${NC}"
+    if [ "$DRY_RUN" = true ]; then
+        echo -e "${BLUE}🧪 [TESTE] Simulando: git add .${NC}"
+        echo -e "${BLUE}🧪 [TESTE] Simulando: git commit -m \"🔖 Auto-commit antes do publish - $(date '+%Y-%m-%d %H:%M:%S')\"${NC}"
+        echo -e "${GREEN}✅ [TESTE] Commit automático simulado${NC}"
+    else
+        # Adicionar todas as mudanças
+        git add .
+        
+        # Fazer commit com timestamp
+        TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
+        git commit -m "🔖 Auto-commit antes do publish - $TIMESTAMP"
+        
+        echo -e "${GREEN}✅ Commit automático realizado${NC}"
+    fi
 else
     echo -e "${GREEN}✅ Working tree limpo${NC}"
 fi
@@ -94,49 +107,84 @@ if [[ ! $CONFIRM =~ ^[Yy]$ ]]; then
 fi
 
 # Aplicar incremento real
-echo -e "${BLUE}🔄 Aplicando incremento para $NEW_VERSION...${NC}"
-npm version $VERSION_INCREMENT --no-git-tag-version
-
-# Fazer build
-echo -e "${BLUE}🔨 Fazendo build...${NC}"
-npm run build
-
-# Verificar se o build foi bem-sucedido
-if [ $? -ne 0 ]; then
-    echo -e "${RED}❌ Build falhou. Abortando publish...${NC}"
-    exit 1
+if [ "$DRY_RUN" = true ]; then
+    echo -e "${BLUE}🧪 [TESTE] Simulando: npm version $VERSION_INCREMENT --no-git-tag-version${NC}"
+    echo -e "${GREEN}✅ [TESTE] Incremento de versão simulado${NC}"
+else
+    echo -e "${BLUE}🔄 Aplicando incremento para $NEW_VERSION...${NC}"
+    npm version $VERSION_INCREMENT --no-git-tag-version
 fi
 
-echo -e "${GREEN}✅ Build realizado com sucesso${NC}"
+# Fazer build
+if [ "$DRY_RUN" = true ]; then
+    echo -e "${BLUE}🧪 [TESTE] Simulando: npm run build${NC}"
+    echo -e "${GREEN}✅ [TESTE] Build simulado com sucesso${NC}"
+else
+    echo -e "${BLUE}🔨 Fazendo build...${NC}"
+    npm run build
+    
+    # Verificar se o build foi bem-sucedido
+    if [ $? -ne 0 ]; then
+        echo -e "${RED}❌ Build falhou. Abortando publish...${NC}"
+        exit 1
+    fi
+    
+    echo -e "${GREEN}✅ Build realizado com sucesso${NC}"
+fi
 
 # Fazer commit da nova versão
-echo -e "${BLUE}📝 Fazendo commit da nova versão...${NC}"
-git add package.json
-git commit -m "🔖 Bump version to $NEW_VERSION - Ready for npm publish"
+if [ "$DRY_RUN" = true ]; then
+    echo -e "${BLUE}🧪 [TESTE] Simulando: git add package.json${NC}"
+    echo -e "${BLUE}🧪 [TESTE] Simulando: git commit -m \"🔖 Bump version to $NEW_VERSION - Ready for npm publish\"${NC}"
+    echo -e "${GREEN}✅ [TESTE] Commit da nova versão simulado${NC}"
+else
+    echo -e "${BLUE}📝 Fazendo commit da nova versão...${NC}"
+    git add package.json
+    git commit -m "🔖 Bump version to $NEW_VERSION - Ready for npm publish"
+fi
 
 # Criar tag
-echo -e "${BLUE}🏷️  Criando tag v$NEW_VERSION...${NC}"
-git tag -a "v$NEW_VERSION" -m "🚀 Release $NEW_VERSION - $(date '+%Y-%m-%d %H:%M:%S')"
+if [ "$DRY_RUN" = true ]; then
+    echo -e "${BLUE}🧪 [TESTE] Simulando: git tag -a \"v$NEW_VERSION\" -m \"🚀 Release $NEW_VERSION - $(date '+%Y-%m-%d %H:%M:%S')\"${NC}"
+    echo -e "${GREEN}✅ [TESTE] Tag simulado${NC}"
+else
+    echo -e "${BLUE}🏷️  Criando tag v$NEW_VERSION...${NC}"
+    git tag -a "v$NEW_VERSION" -m "🚀 Release $NEW_VERSION - $(date '+%Y-%m-%d %H:%M:%S')"
+fi
 
 # Fazer push do commit e tag
-echo -e "${BLUE}📤 Fazendo push para GitHub...${NC}"
-git push origin main
-git push origin "v$NEW_VERSION"
-
-echo -e "${GREEN}✅ Push realizado com sucesso${NC}"
+if [ "$DRY_RUN" = true ]; then
+    echo -e "${BLUE}🧪 [TESTE] Simulando: git push origin main${NC}"
+    echo -e "${BLUE}🧪 [TESTE] Simulando: git push origin \"v$NEW_VERSION\"${NC}"
+    echo -e "${GREEN}✅ [TESTE] Push simulado com sucesso${NC}"
+else
+    echo -e "${BLUE}📤 Fazendo push para GitHub...${NC}"
+    git push origin main
+    git push origin "v$NEW_VERSION"
+    
+    echo -e "${GREEN}✅ Push realizado com sucesso${NC}"
+fi
 
 # Publicar no npm
-echo -e "${BLUE}📦 Publicando no npm...${NC}"
-npm publish --access public
-
-if [ $? -eq 0 ]; then
-    echo -e "${GREEN}🎉 PUBLISH REALIZADO COM SUCESSO!${NC}"
-    echo -e "${GREEN}📦 Pacote: @josericardodainese/debug-decorator@$NEW_VERSION${NC}"
-    echo -e "${GREEN}🌐 Disponível em: https://www.npmjs.com/package/@josericardodainese/debug-decorator${NC}"
-    echo -e "${GREEN}🏷️  Tag: v$NEW_VERSION${NC}"
+if [ "$DRY_RUN" = true ]; then
+    echo -e "${BLUE}🧪 [TESTE] Simulando: npm publish --access public${NC}"
+    echo -e "${GREEN}🎉 [TESTE] PUBLISH SIMULADO COM SUCESSO!${NC}"
+    echo -e "${GREEN}📦 [TESTE] Pacote: @josericardodainese/debug-decorator@$NEW_VERSION${NC}"
+    echo -e "${GREEN}🌐 [TESTE] Disponível em: https://www.npmjs.com/package/@josericardodainese/debug-decorator${NC}"
+    echo -e "${GREEN}🏷️  [TESTE] Tag: v$NEW_VERSION${NC}"
 else
-    echo -e "${RED}❌ Erro no publish. Verifique os logs acima.${NC}"
-    exit 1
+    echo -e "${BLUE}📦 Publicando no npm...${NC}"
+    npm publish --access public
+    
+    if [ $? -eq 0 ]; then
+        echo -e "${GREEN}🎉 PUBLISH REALIZADO COM SUCESSO!${NC}"
+        echo -e "${GREEN}📦 Pacote: @josericardodainese/debug-decorator@$NEW_VERSION${NC}"
+        echo -e "${GREEN}🌐 Disponível em: https://www.npmjs.com/package/@josericardodainese/debug-decorator${NC}"
+        echo -e "${GREEN}🏷️  Tag: v$NEW_VERSION${NC}"
+    else
+        echo -e "${RED}❌ Erro no publish. Verifique os logs acima.${NC}"
+        exit 1
+    fi
 fi
 
 echo -e "${BLUE}✨ Processo de publish finalizado!${NC}"
