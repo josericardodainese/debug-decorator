@@ -42,25 +42,60 @@ fi
 CURRENT_VERSION=$(node -p "require('./package.json').version")
 echo -e "${BLUE}📦 Versão atual: $CURRENT_VERSION${NC}"
 
-# Perguntar nova versão
-echo -e "${YELLOW}🔢 Digite a nova versão (ex: 1.0.2, 1.1.0, 2.0.0):${NC}"
-read -r NEW_VERSION
+# Perguntar tipo de incremento
+echo -e "${YELLOW}🔢 Escolha o tipo de incremento:${NC}"
+echo -e "${BLUE}   1) patch (1.0.1 → 1.0.2) - correções de bugs${NC}"
+echo -e "${BLUE}   2) minor (1.0.1 → 1.1.0) - novas funcionalidades${NC}"
+echo -e "${BLUE}   3) major (1.0.1 → 2.0.0) - mudanças incompatíveis${NC}"
+echo -e "${YELLOW}Digite o número (1, 2 ou 3):${NC}"
+read -r VERSION_TYPE
+
+# Validar escolha
+case $VERSION_TYPE in
+    1)
+        VERSION_INCREMENT="patch"
+        echo -e "${BLUE}🔄 Incrementando PATCH...${NC}"
+        ;;
+    2)
+        VERSION_INCREMENT="minor"
+        echo -e "${BLUE}🔄 Incrementando MINOR...${NC}"
+        ;;
+    3)
+        VERSION_INCREMENT="major"
+        echo -e "${BLUE}🔄 Incrementando MAJOR...${NC}"
+        ;;
+    *)
+        echo -e "${RED}❌ Opção inválida. Use 1, 2 ou 3.${NC}"
+        exit 1
+        ;;
+esac
+
+# Calcular nova versão usando semver
+echo -e "${BLUE}🔄 Calculando nova versão...${NC}"
+NEW_VERSION=$(npm version $VERSION_INCREMENT --no-git-tag-version --dry-run | sed 's/v//')
 
 if [ -z "$NEW_VERSION" ]; then
-    echo -e "${RED}❌ Versão não pode ser vazia${NC}"
+    echo -e "${RED}❌ Erro ao calcular nova versão${NC}"
     exit 1
 fi
 
-# Validar formato da versão (semantic versioning)
-if ! [[ $NEW_VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-    echo -e "${RED}❌ Formato de versão inválido. Use: MAJOR.MINOR.PATCH${NC}"
-    exit 1
+echo -e "${BLUE}🔄 Nova versão calculada: $NEW_VERSION${NC}"
+
+# Confirmar versão
+echo -e "${YELLOW}✅ Confirmar incremento para versão $NEW_VERSION? (y/N):${NC}"
+echo -e "${BLUE}   Versão atual: $CURRENT_VERSION${NC}"
+echo -e "${BLUE}   Nova versão: $NEW_VERSION${NC}"
+echo -e "${YELLOW}   Digite 'y' para confirmar ou qualquer tecla para cancelar:${NC}"
+read -r CONFIRM
+
+if [[ ! $CONFIRM =~ ^[Yy]$ ]]; then
+    echo -e "${YELLOW}⚠️  Publish cancelado pelo usuário${NC}"
+    exit 0
 fi
 
-echo -e "${BLUE}🔄 Atualizando versão para $NEW_VERSION...${NC}"
-
-# Atualizar versão no package.json
-npm version $NEW_VERSION --no-git-tag-version
+# Aplicar incremento real
+echo -e "${BLUE}🔄 Aplicando incremento para $NEW_VERSION...${NC}"
+npm version $VERSION_INCREMENT --no-git-tag-version
 
 # Fazer build
 echo -e "${BLUE}🔨 Fazendo build...${NC}"
