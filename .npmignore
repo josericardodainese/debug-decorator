@@ -1,0 +1,15 @@
+# Source code (não necessário no pacote publicado)
+src/
+examples/
+
+# Test files
+*.test.ts
+jest.config.js
+
+# Development files
+.gitignore
+README.md
+LICENSE
+
+# Build artifacts (serão incluídos automaticamente)
+# dist/ é incluído automaticamente pelo npm
