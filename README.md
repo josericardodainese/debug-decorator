@@ -22,7 +22,7 @@ Uma biblioteca TypeScript **enterprise-grade** que fornece um decorator para log
 ## 📦 Instalação
 
 ```bash
-npm install debug-decorator
+npm install @josericardodainese/debug-decorator
 ```
 
 ## 🔧 Configuração
@@ -43,7 +43,7 @@ Certifique-se de que seu `tsconfig.json` tenha os decorators habilitados:
 ### Decorator Simples
 
 ```typescript
-import { debugMethod } from 'debug-decorator';
+import { debugMethod } from '@josericardodainese/debug-decorator';
 
 class MinhaClasse {
   @debugMethod()
@@ -56,7 +56,7 @@ class MinhaClasse {
 ### Com Configurações Personalizadas
 
 ```typescript
-import { debugMethod } from 'debug-decorator';
+import { debugMethod } from '@josericardodainese/debug-decorator';
 
 class MinhaClasse {
   // Apenas com nome personalizado - todas as funcionalidades ativas por padrão
@@ -194,7 +194,7 @@ class MinhaClasse {
 ## 🎯 Exemplo Completo
 
 ```typescript
-import { debugMethod } from 'debug-decorator';
+import { debugMethod } from '@josericardodainese/debug-decorator';
 
 class ReservationService {
   // Apenas com nome personalizado - todas as funcionalidades ativas!
